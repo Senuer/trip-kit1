@@ -1,0 +1,27 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# WorkBuddy / deploy metadata
+.workbuddy/
+.workbuddy-ai/
+.wbapp_*.genie
+
+# Logs
+*.log
+npm-debug.log*
+
+# Node / Python
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Local test artifacts
+*.tmp
+*.bak-*

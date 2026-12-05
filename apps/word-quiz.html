@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>内嵌小应用 · 单词快测</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#f7f5f0;color:#20282f}
+  .box{background:#fffdf9;border:1px solid #e5e0d6;border-radius:14px;padding:16px}
+  .tag{font-size:11px;color:#14665f;background:#e3f1ef;padding:3px 9px;border-radius:99px;font-weight:700}
+  h3{margin:12px 0;font-size:21px}
+  .zh{color:#6b7680;font-size:14px}
+  .row{display:flex;gap:8px;margin-top:14px}
+  button{flex:1;border:1px solid #e5e0d6;background:#fff;border-radius:10px;padding:10px;font:inherit;cursor:pointer}
+  button.ok{background:#14665f;color:#fff;border-color:#14665f}
+  .meta{margin-top:12px;font-size:12px;color:#6b7680}
+</style>
+</head>
+<body>
+<div class="box">
+  <span class="tag">EMBEDDED APP · iframe</span>
+  <div id="q">等待父页面传词…</div>
+  <div class="row">
+    <button class="ok" id="yes">记住了</button>
+    <button id="no">没记住</button>
+  </div>
+  <div class="meta" id="meta">0 / 0 · 得分 0</div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var words = [], i = 0, score = 0;
+  function render(){
+    if (!words.length) return;
+    if (i >= words.length) {
+      document.getElementById('yes').disabled = true;
+      document.getElementById('no').disabled = true;
+      document.getElementById('q').innerHTML = '<h3>测完了</h3><div class="zh">得分 ' + score + ' / ' + words.length + '</div>';
+      parent.postMessage({ type: 'tripkit:result', score: score, total: words.length }, location.origin);
+      return;
+    }
+    var w = words[i];
+    document.getElementById('q').innerHTML = '<h3>' + String(w.w || w.word || '').replace(/[&<>"]/g, '') + '</h3><div class="zh">' + String(w.z || w.zh || '').replace(/[&<>"]/g, '') + '</div>';
+    document.getElementById('meta').textContent = (i + 1) + ' / ' + words.length + ' · 得分 ' + score;
+  }
+  window.addEventListener('message', function(e){
+    if (e.origin !== location.origin) return;           // 只接受同源父页面
+    var d = e.data || {};
+    if (d.type === 'tripkit:init' && Array.isArray(d.words)) {
+      words = d.words; i = 0; score = 0;
+      document.getElementById('yes').disabled = false;
+      document.getElementById('no').disabled = false;
+      render();
+    }
+  });
+  document.getElementById('yes').addEventListener('click', function(){ if (i >= words.length) return; score++; i++; render(); });
+  document.getElementById('no').addEventListener('click', function(){ if (i >= words.length) return; i++; render(); });
+  parent.postMessage({ type: 'tripkit:hello' }, location.origin);
+})();
+</script>
+</body>
+</html>
